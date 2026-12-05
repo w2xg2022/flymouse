@@ -1,0 +1,18 @@
+*.iml
+.gradle
+/.idea
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.DS_Store
+
+# 签名材料不进仓库
+keystore.properties
+*.keystore
+*.jks
+
+# 构建产物
+app/build
+app/release/*
