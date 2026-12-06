@@ -99,7 +99,7 @@ public class Helper {
 
     public static int getMouseSizePref(Context ctx) {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS_ID, Context.MODE_PRIVATE);
-        return sp.getInt(PREF_KEY_MOUSE_SIZE, 1);
+        return sp.getInt(PREF_KEY_MOUSE_SIZE, 0);
     }
 
     @SuppressLint("ApplySharedPref")
@@ -112,7 +112,7 @@ public class Helper {
 
     public static int getScrollSpeed(Context ctx) {
         SharedPreferences sp = ctx.getSharedPreferences(PREFS_ID, Context.MODE_PRIVATE);
-        return sp.getInt(PREF_KEY_SCROLL_SPEED, 4);  //15 my sweet spot
+        return sp.getInt(PREF_KEY_SCROLL_SPEED, 10);  // middle of 0..20
     }
 
     @SuppressLint("ApplySharedPref")
