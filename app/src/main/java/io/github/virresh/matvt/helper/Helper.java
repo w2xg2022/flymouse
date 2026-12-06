@@ -2,11 +2,14 @@ package io.github.virresh.matvt.helper;
 
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.annotation.SuppressLint;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.provider.Settings;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityManager;
+
+import io.github.virresh.matvt.services.MouseEventService;
 
 import java.util.List;
 
@@ -33,7 +36,27 @@ public class Helper {
     }
 
     public static boolean isAccessibilityDisabled(Context ctx) {
-        return !isAccServiceInstalled(ctx.getPackageName() + "/.services.MouseEventService", ctx);
+        return !isOwnServiceEnabled(ctx);
+    }
+
+    // applicationId 与 Java 包名不同名时，用字符串拼服务 ID 会和系统回报的完整 ComponentName 对不上，
+    // 直接比 ComponentName 才可靠。
+    private static boolean isOwnServiceEnabled(Context ctx) {
+        AccessibilityManager am = (AccessibilityManager) ctx.getSystemService(Context.ACCESSIBILITY_SERVICE);
+        if (am == null) return false;
+        ComponentName expected = new ComponentName(ctx, MouseEventService.class);
+        List<AccessibilityServiceInfo> enabledServices =
+                am.getEnabledAccessibilityServiceList(AccessibilityEvent.TYPES_ALL_MASK);
+        for (AccessibilityServiceInfo info : enabledServices) {
+            String id = info.getId();
+            if (id == null) continue;
+            String[] parts = id.split("/", 2);
+            String pkg = parts[0];
+            String cls = parts.length > 1 ? parts[1] : "";
+            if (cls.startsWith(".")) cls = ctx.getPackageName() + cls;
+            if (expected.getPackageName().equals(pkg) && expected.getClassName().equals(cls)) return true;
+        }
+        return false;
     }
 
     public static boolean isAnotherServiceInstalled(Context ctx) {
